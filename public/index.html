@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Error logger demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 40px auto; }
+    button { padding: 12px 18px; margin: 6px; }
+    #out { margin-top: 20px; white-space: pre-wrap; background:#f7f7f7; padding:12px; border-radius:6px; }
+  </style>
+</head>
+<body>
+  <h1>Error logger demo</h1>
+  <p>Click a button to trigger an operation with the given priority.</p>
+  <div>
+    <button onclick="trigger('low')">Trigger LOW</button>
+    <button onclick="trigger('medium')">Trigger MEDIUM</button>
+    <button onclick="trigger('high')">Trigger HIGH</button>
+  </div>
+
+  <div id="out"></div>
+
+  <script>
+    async function trigger(priority) {
+      const out = document.getElementById('out');
+      out.textContent = 'Sending request...';
+
+      try {
+        const res = await fetch('/api/trigger', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ priority })
+        });
+        const json = await res.json();
+        out.textContent = JSON.stringify(json, null, 2);
+
+        // If server returned ethereal preview URL, open it in a new tab automatically (dev convenience)
+        if (json.alertPreview) {
+          out.textContent += '\n\nPreviewing alert email (dev): ' + json.alertPreview;
+          window.open(json.alertPreview, '_blank');
+        }
+      } catch (err) {
+        out.textContent = 'Network error: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
